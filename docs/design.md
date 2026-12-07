@@ -120,7 +120,12 @@ Each subcommand performs one part of the upgrade:
 An active remediation blocks `wao-upgrade` and every `wao-upgrade-step`
 subcommand. Before any upgrade command begins, the CLI checks for active
 remediations and refuses to proceed if it finds one. The CLI does not create,
-modify, or remove pause requests, and provides no override for this gate.
+modify, or remove pause requests, and provides no override for this gate: a paused
+`NodeHealthCheck` never finishes its in-progress remediations,
+so "pause and wait for requests to clear" can hang forever, and the CLI blocks
+instead. Because NHC stays active, a remediation can still start between the gate and
+the destructive change, so the CLI re-checks immediately before each change and warns
+that the window stays open; quiesce the cluster for a hard guarantee.
 
 The gate fires on the mere existence of any instance of the remediation/
 maintenance "request" kinds: `SelfNodeRemediation`, `FenceAgentsRemediation`,
@@ -225,7 +230,7 @@ must therefore treat CRD ownership as an explicit, reversible step.
   write. Stop on unexpected drift.
 - Make every mutation observable in the upgrade record and CLI output.
 - Block every `wao-upgrade` and `wao-upgrade-step` operation while an active
-  remediation exists.
+  remediation exists, and re-check immediately before each destructive change.
 
 ## Open design decisions
 

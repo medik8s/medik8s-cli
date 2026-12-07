@@ -192,3 +192,16 @@ check_no_active_remediations() {
   fi
   log "  no active remediations"
 }
+
+# ---------------------------------------------------------------------------
+# Remaining-window warning
+#
+# NHC is not paused during an upgrade, so a new remediation can still begin 
+# between the gate and the destructive change. Print this immediately before 
+# a destructive step so the operator knows the gate narrows that window.
+# ---------------------------------------------------------------------------
+warn_remediation_window() {
+  warn "NodeHealthCheck is NOT paused: a new remediation or node maintenance could"
+  warn "begin between this check and the change below, and would then be interrupted."
+  warn "Quiesce the cluster first if that matters."
+}
