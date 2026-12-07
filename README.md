@@ -64,7 +64,9 @@ the first failure:
 | Rollback | [`rollback-to-medik8s.sh`](scripts/poc/rollback-to-medik8s.sh) | Removes WAO and reinstalls the original operators (with their CRs) from the backup. |
 
 Every destructive step **refuses to run while a remediation or node maintenance is
-in progress**.
+in progress**, and re-checks immediately before it makes any change. The scripts do
+not pause `NodeHealthCheck` — a paused NHC never finishes its in-progress
+remediations, so they block instead. Because NHC stays active, a new remediation could still begin during a step. Quiesce the cluster first if you need a hard guarantee.
 
 
 ```sh

@@ -407,6 +407,10 @@ main() {
   preflight
   check_no_active_remediations
   confirm
+
+  # Re-check immediately before the first destructive change.
+  warn_remediation_window
+  check_no_active_remediations
   delete_wao
   reinstall_operators
   restore_crs

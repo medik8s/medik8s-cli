@@ -406,6 +406,12 @@ main() {
   confirm
 
   capture_subscriptions
+
+  # Re-check immediately before the first destructive change.
+  if [ "$DRY_RUN" != "1" ]; then
+    warn_remediation_window
+    check_no_active_remediations
+  fi
   delete_crs
   delete_operands
   delete_operators
